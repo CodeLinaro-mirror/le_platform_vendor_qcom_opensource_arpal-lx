@@ -150,6 +150,10 @@
                 <!-- STREAMRX - PCM_RX_LOOPBACK -->
                 <graph_kv key="0xA1000000" value="0xA1000003"/>
             </keys_and_values>
+            <keys_and_values Direction="RX_TX" SubType="PAL_STREAM_LOOPBACK_PLAYBACK_ONLY">
+                <!-- STREAMRX - PCM_RX_LOOPBACK -->
+                <graph_kv key="0xA1000000" value="0xA1000003"/>
+            </keys_and_values>
         </stream>
         <!-- PCM-Offload stream -->
         <stream type="PAL_STREAM_PCM_OFFLOAD">
@@ -199,6 +203,13 @@
         <!-- Voice Call stream PP -->
         <streampp type="PAL_STREAM_VOICE_CALL">
             <keys_and_values>
+                <!-- STREAMPP_RX - STREAMPP_RX_DEFAULT -->
+                <graph_kv key="0xAF000000" value="0xAF000001"/>
+            </keys_and_values>
+        </streampp>
+        <!-- Loopback stream PP -->
+        <streampp type="PAL_STREAM_LOOPBACK">
+            <keys_and_values SubType="PAL_STREAM_LOOPBACK_PLAYBACK_ONLY">
                 <!-- STREAMPP_RX - STREAMPP_RX_DEFAULT -->
                 <graph_kv key="0xAF000000" value="0xAF000001"/>
             </keys_and_values>

@@ -2587,6 +2587,11 @@ int PayloadBuilder::populateStreamKV(Stream* s, std::vector<std::pair<int,int>> 
             retrieveKVs(filled_selector_pairs ,sattr->type, all_streams, keyVectorTx);
         } else if (sattr->info.opt_stream_info.loopback_type == PAL_STREAM_LOOPBACK_HFP_TX) {
            /* no StreamKV for HFP TX */
+        } else if (sattr->info.opt_stream_info.loopback_type == PAL_STREAM_LOOPBACK_PLAYBACK_ONLY) {
+            filled_selector_pairs.push_back(std::make_pair(DIRECTION_SEL, "RX_TX"));
+            filled_selector_pairs.push_back(std::make_pair(SUB_TYPE_SEL,
+                loopbackLUT.at(sattr->info.opt_stream_info.loopback_type)));
+            status = retrieveKVs(filled_selector_pairs ,sattr->type, all_streams, keyVectorRx);
         } else {
             selector_names = retrieveSelectors(sattr->type, all_streams);
             if (selector_names.empty() != true)
@@ -2646,7 +2651,12 @@ int PayloadBuilder::populateStreamPPKV(Stream* s, std::vector <std::pair<int,int
 
     PAL_INFO(LOG_TAG, "stream type %d", sattr->type);
 
-    if (sattr->type == PAL_STREAM_VOICE_CALL) {
+    if (sattr->type == PAL_STREAM_LOOPBACK &&
+            sattr->info.opt_stream_info.loopback_type == PAL_STREAM_LOOPBACK_PLAYBACK_ONLY) {
+        filled_selector_pairs.push_back(std::make_pair(SUB_TYPE_SEL,
+            loopbackLUT.at(sattr->info.opt_stream_info.loopback_type)));
+        status = retrieveKVs(filled_selector_pairs ,sattr->type, all_streampps, keyVectorRx);
+    } else if (sattr->type == PAL_STREAM_VOICE_CALL) {
         selectors = retrieveSelectors(sattr->type, all_streampps);
         if (selectors.empty() != true)
             filled_selector_pairs = getSelectorValues(selectors, s, NULL);
