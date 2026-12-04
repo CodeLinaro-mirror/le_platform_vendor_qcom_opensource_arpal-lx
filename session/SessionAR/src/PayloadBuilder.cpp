@@ -3049,8 +3049,11 @@ int PayloadBuilder::populateStreamKV(Stream* s,
             break;
 
             case PAL_HPCM_TX_PLAYBACK:
+            filled_selector_pairs.push_back(std::make_pair(CUSTOM_CONFIG_SEL,"HPCM_TX_PLAYBACK"));
+            break;
+
             case PAL_HPCM_TX_CAPTURE:
-            filled_selector_pairs.push_back(std::make_pair(CUSTOM_CONFIG_SEL,"HPCM_TX"));
+            filled_selector_pairs.push_back(std::make_pair(CUSTOM_CONFIG_SEL,"HPCM_TX_CAPTURE"));
             PAL_INFO(LOG_TAG, "HPCM_TX usecase");
             break;
 
@@ -3200,6 +3203,18 @@ int PayloadBuilder::populateDeviceKV(Stream* s, int32_t beDevId,
         goto exit;
     }
 
+    if (s && beDevId > 0) {
+        struct pal_stream_attributes sAttr = {};
+        if (s->getStreamAttributes(&sAttr) == 0 &&
+            sAttr.type == PAL_STREAM_HPCM &&
+            ((sAttr.info.hpcm_stream_info.hpcm_stream_type == PAL_HPCM_RX_CAPTURE &&
+              rm->isInputDevId((pal_device_id_t)beDevId)) ||
+             (sAttr.info.hpcm_stream_info.hpcm_stream_type == PAL_HPCM_TX_PLAYBACK &&
+              rm->isOutputDevId((pal_device_id_t)beDevId)))) {
+            goto exit;
+        }
+    }
+
     if (beDevId > 0) {
         memset (&dAttr, 0, sizeof(struct pal_device));
         dAttr.id = (pal_device_id_t)beDevId;
@@ -3325,6 +3340,19 @@ int PayloadBuilder::populateDevicePPKV(Stream* s, int32_t rxBeDevId,
     std::vector <std::string> selectors;
     std::vector <std::pair<selector_type_t, std::string>> filled_selector_pairs;
 
+    auto setHpcmCustomConfig = [](std::vector<std::pair<selector_type_t, std::string>> &pairs,
+                                  const char *config) {
+        auto it = std::find_if(pairs.begin(), pairs.end(),
+            [](const std::pair<selector_type_t, std::string> &pair) {
+                return pair.first == CUSTOM_CONFIG_SEL;
+            });
+        if (it != pairs.end()) {
+            it->second = config;
+        } else {
+            pairs.push_back(std::make_pair(CUSTOM_CONFIG_SEL, config));
+        }
+    };
+
     PAL_DBG(LOG_TAG, "Enter");
 
     sattr = new struct pal_stream_attributes;
@@ -3355,11 +3383,11 @@ int PayloadBuilder::populateDevicePPKV(Stream* s, int32_t rxBeDevId,
                     switch(sattr->info.hpcm_stream_info.hpcm_stream_type) {
                     case PAL_HPCM_RX_PLAYBACK:
                         PAL_INFO(LOG_TAG, "HPCM_RX_PLAY DevicePP");
-                        filled_selector_pairs.push_back(std::make_pair(CUSTOM_CONFIG_SEL, "hpcm-rx-play"));
+                        setHpcmCustomConfig(filled_selector_pairs, "hpcm-rx-play");
                         break;
                     case PAL_HPCM_TX_PLAYBACK:
                         PAL_INFO(LOG_TAG, "HPCM_TX_Play DevicePP");
-                        filled_selector_pairs.push_back(std::make_pair(CUSTOM_CONFIG_SEL, "hpcm-tx-play"));
+                        setHpcmCustomConfig(filled_selector_pairs, "hpcm-tx-play");
                         break;
                     }
                 }
@@ -3386,11 +3414,11 @@ int PayloadBuilder::populateDevicePPKV(Stream* s, int32_t rxBeDevId,
                     switch(sattr->info.hpcm_stream_info.hpcm_stream_type) {
                     case PAL_HPCM_RX_CAPTURE:
                         PAL_INFO(LOG_TAG, "HPCM_RX_REC DevicePP");
-                        filled_selector_pairs.push_back(std::make_pair(CUSTOM_CONFIG_SEL, "hpcm-rx-rec"));
+                        setHpcmCustomConfig(filled_selector_pairs, "hpcm-rx-rec");
                         break;
                     case PAL_HPCM_TX_CAPTURE:
                         PAL_INFO(LOG_TAG, "HPCM_TX_Rec DevicePP");
-                        filled_selector_pairs.push_back(std::make_pair(CUSTOM_CONFIG_SEL, "hpcm-tx-rec"));
+                        setHpcmCustomConfig(filled_selector_pairs, "hpcm-tx-rec");
                         break;
                     }
                 }

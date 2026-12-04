@@ -782,6 +782,14 @@ int32_t Stream::getBufSize(size_t *in_buf_size, size_t *out_buf_size)
             case PAL_STREAM_VOICE_CALL_MUSIC:
                 *out_buf_size = PAL_INCALL_MUSIC_OUT_BUF_SIZE;
                 break;
+            case PAL_STREAM_HPCM:
+                /* Keep PAL buffer sizing in sync with the 20 ms HPCM config. */
+                *out_buf_size = ((sattr->out_media_config.bit_width) / 8) *
+                                (sattr->out_media_config.sample_rate) *
+                                (sattr->out_media_config.ch_info.channels);
+                *out_buf_size = (*out_buf_size / 1000) *
+                                AUDIO_HPCM_PERIOD_DURATION_MSEC;
+                break;
             default:
                 PAL_ERR(LOG_TAG, "unsupported stream type 0x%x", sattr->type);
                 break;
@@ -809,6 +817,14 @@ int32_t Stream::getBufSize(size_t *in_buf_size, size_t *out_buf_size)
                 break;
             case PAL_STREAM_VOICE_CALL_RECORD:
                 *in_buf_size = PAL_VOICE_CALL_RECORD_IN_BUF_SIZE;
+                break;
+            case PAL_STREAM_HPCM:
+                /* HPCM record uses a 20 ms frame, matching PARAM_ID_HPCM_CONFIG. */
+                *in_buf_size = ((sattr->in_media_config.bit_width) / 8) *
+                               (sattr->in_media_config.sample_rate) *
+                               (sattr->in_media_config.ch_info.channels);
+                *in_buf_size = (*in_buf_size / 1000) *
+                               AUDIO_HPCM_PERIOD_DURATION_MSEC;
                 break;
             default:
                 PAL_ERR(LOG_TAG, "unsupported stream type 0x%x", sattr->type);
