@@ -110,13 +110,17 @@
         </stream>
         <!-- HPCM stream -->
         <stream type="PAL_STREAM_HPCM">
-            <keys_and_values CustomConfig="HPCM_RX">
-               <!-- STREAMRX - Voice_Call_Rx -->
-                <graph_kv key="0xA1000000" value="0xA1000010"/>
+            <keys_and_values CustomConfig="HPCM_RX_CAPTURE">
+                <!-- STREAMPP_TX - STREAMPP_TX_DEFAULT -->
+                <graph_kv key="0xB0000000" value="0xB0000001"/>
+                <!-- STREAMTX - Voice_Call_Rx_HPCM_Record -->
+                <graph_kv key="0xB1000000" value="0xB100000F"/>
+            </keys_and_values>
+            <keys_and_values CustomConfig="HPCM_RX_PLAYBACK">
+                <!-- STREAMRX - Voice_Call_Rx_HPCM_Playback -->
+                <graph_kv key="0xA1000000" value="0xA1000016"/>
                 <!-- STREAMPP_RX - STREAMPP_RX_DEFAULT -->
                 <graph_kv key="0xAF000000" value="0xAF000001"/>
-                <!-- VSID - VSID_DEFAULT -->
-                <graph_kv key="0xB3000000" value="0xB3000001"/>
             </keys_and_values>
             <keys_and_values CustomConfig="HPCM_TX">
                 <!-- StreamTx - Voice Call Tx -->
@@ -575,10 +579,10 @@
                 <graph_kv key="0xAD000000" value="0xAD000014"/>
             </keys_and_values>
             <keys_and_values StreamType="PAL_STREAM_HPCM" CustomConfig="hpcm-rx-rec">
-                <!-- DEVICERX - SPEAKER -->
-                <graph_kv key="0xA2000000" value="0xA2000001"/>
-                <!-- DEVICEPP_RX - DEVICEPP_RX_HPCM -->
-                <graph_kv key="0xAC000000" value="0xAC000008"/>
+                <!-- DEVICETX - SPEAKER_MIC -->
+                <graph_kv key="0xA3000000" value="0xA3000001"/>
+                <!-- DEVICEPP_TX - DEVICEPP_TX_HPCM -->
+                <graph_kv key="0xAD000000" value="0xAD000014"/>
             </keys_and_values>
             <keys_and_values StreamType="PAL_STREAM_VOIP_TX">
                 <!-- DEVICETX - SPEAKER_MIC -->
@@ -639,10 +643,10 @@
                 <graph_kv key="0xAD000000" value="0xAD000014"/>
             </keys_and_values>
             <keys_and_values StreamType="PAL_STREAM_HPCM" CustomConfig="hpcm-rx-rec">
-                <!-- DEVICERX - HEADPHONE -->
-                <graph_kv key="0xA2000000" value="0xA2000002"/>
-                <!-- DEVICEPP_RX - DEVICEPP_RX_HPCM -->
-                <graph_kv key="0xAC000000" value="0xAC000008"/>
+                <!-- DEVICETX - HEADPHONE_MIC -->
+                <graph_kv key="0xA3000000" value="0xA3000003"/>
+                <!-- DEVICEPP_TX - DEVICEPP_TX_HPCM -->
+                <graph_kv key="0xAD000000" value="0xAD000014"/>
             </keys_and_values>
             <keys_and_values StreamType="PAL_STREAM_VOIP_TX">
                 <!-- DEVICETX - HEADPHONE_MIC -->

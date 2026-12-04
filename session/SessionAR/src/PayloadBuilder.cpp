@@ -3042,10 +3042,12 @@ int PayloadBuilder::populateStreamKV(Stream* s,
 
     if (sattr->type == PAL_STREAM_HPCM) {
         switch(sattr->info.hpcm_stream_info.hpcm_stream_type) {
-            case PAL_HPCM_RX_PLAYBACK:
             case PAL_HPCM_RX_CAPTURE:
-            filled_selector_pairs.push_back(std::make_pair(CUSTOM_CONFIG_SEL,"HPCM_RX"));
-            PAL_INFO(LOG_TAG, "HPCM_RX usecase");
+            filled_selector_pairs.push_back(std::make_pair(CUSTOM_CONFIG_SEL,"HPCM_RX_CAPTURE"));
+            break;
+
+            case PAL_HPCM_RX_PLAYBACK:
+            filled_selector_pairs.push_back(std::make_pair(CUSTOM_CONFIG_SEL,"HPCM_RX_PLAYBACK"));
             break;
 
             case PAL_HPCM_TX_PLAYBACK:
@@ -3207,10 +3209,8 @@ int PayloadBuilder::populateDeviceKV(Stream* s, int32_t beDevId,
         struct pal_stream_attributes sAttr = {};
         if (s->getStreamAttributes(&sAttr) == 0 &&
             sAttr.type == PAL_STREAM_HPCM &&
-            ((sAttr.info.hpcm_stream_info.hpcm_stream_type == PAL_HPCM_RX_CAPTURE &&
-              rm->isInputDevId((pal_device_id_t)beDevId)) ||
-             (sAttr.info.hpcm_stream_info.hpcm_stream_type == PAL_HPCM_TX_PLAYBACK &&
-              rm->isOutputDevId((pal_device_id_t)beDevId)))) {
+            (sAttr.info.hpcm_stream_info.hpcm_stream_type == PAL_HPCM_TX_PLAYBACK &&
+             rm->isOutputDevId((pal_device_id_t)beDevId))) {
             goto exit;
         }
     }
