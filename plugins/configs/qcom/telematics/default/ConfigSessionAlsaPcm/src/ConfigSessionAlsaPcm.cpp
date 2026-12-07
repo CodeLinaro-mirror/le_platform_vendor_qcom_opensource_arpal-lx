@@ -292,6 +292,79 @@ int32_t pcmPluginConfigSetConfigStart(Stream* s, void* pluginPayload)
                    (void *)asr_event_cfg, payload_size);
             free(asr_event_cfg);
         }
+    } else if (sAttr.type == PAL_STREAM_HPCM) {
+        uint32_t hpcm_miid;
+        payload_size = sizeof(struct agm_event_reg_cfg);
+        memset(&event_cfg, 0, sizeof(event_cfg));
+        event_cfg.event_id = EVENT_ID_HPCM_HOST_BUF_DONE;
+        event_cfg.event_config_payload_size = 0;
+        event_cfg.is_register = 1;
+
+        PAL_INFO(LOG_TAG, "CONFIGURING HPCM_EVENT type :: %d",
+                        sAttr.info.hpcm_stream_info.hpcm_stream_type);
+
+        status = SessionAlsaUtils::getModuleInstanceId(mxr, pcmDevIds.at(0),
+                        (sAttr.direction == PAL_AUDIO_INPUT) ?
+                        txAifBackEnds[0].second.data() : rxAifBackEnds[0].second.data(),
+                        SHMEM_ENDPOINT, &hpcm_miid);
+
+        if (status != 0) {
+            PAL_ERR(LOG_TAG, "Error getting miid for hpcm control");
+            goto exit;
+        }
+
+        event_cfg.module_instance_id = hpcm_miid;
+        status = SessionAlsaUtils::registerMixerEvent(mxr, pcmDevIds.at(0),
+                        (void *)&event_cfg, payload_size);
+        if (status != 0) {
+            PAL_ERR(LOG_TAG, "Register HPCM event failed for HPCM : 0x%x\n", hpcm_miid);
+            goto exit;
+        } else {
+            PAL_INFO(LOG_TAG, "Register HPCM event done for HPCM : 0x%x\n", hpcm_miid);
+        }
+
+        param_id_hpcm_config_t hpcm_config = {0};
+        if((sAttr.info.hpcm_stream_info.hpcm_stream_type == PAL_HPCM_RX_PLAYBACK) ||
+                        (sAttr.info.hpcm_stream_info.hpcm_stream_type == PAL_HPCM_TX_PLAYBACK)) {
+            PAL_INFO(LOG_TAG, "HPCM Playback payload config");
+            hpcm_config.enable = 1;
+            hpcm_config.mode = HPCM_WRITE_MODE;
+            hpcm_config.num_channels = sAttr.out_media_config.ch_info.channels;
+            hpcm_config.sampling_rate = sAttr.out_media_config.sample_rate;
+        } else {
+            PAL_ERR(LOG_TAG, "HPCM Record payload config");
+            hpcm_config.enable = 1;
+            hpcm_config.mode = HPCM_READ_MODE;
+            hpcm_config.num_channels = sAttr.in_media_config.ch_info.channels;
+            hpcm_config.sampling_rate = sAttr.in_media_config.sample_rate;
+        }
+
+        PAL_INFO(LOG_TAG, "Configure HPCM miid 0x%x", hpcm_miid);
+        builder->payloadHpcmConfig(&payload, &payloadSize, hpcm_miid, &hpcm_config);
+        if (payload && payloadSize) {
+            status = builder->updateCustomPayload(payload, payloadSize);
+            builder->freeCustomPayload(&payload, &payloadSize);
+            if (status != 0) {
+                PAL_ERR(LOG_TAG, "updateCustomPayload Failed \n");
+                goto exit;
+            }
+        } else {
+            PAL_ERR(LOG_TAG, "Error Setting HPCM Custom Payload \n");
+            status = -EINVAL;
+            goto exit;
+        }
+
+        builder->getCustomPayload(&payload, &payloadSize);
+        status = SessionAlsaUtils::setMixerParameter(mxr, pcmDevIds.at(0),
+                                        payload, payloadSize);
+        builder->freeCustomPayload();
+        if (status != 0) {
+            PAL_ERR(LOG_TAG, "setMixerParameter failed for HPCM Payload");
+            goto exit;
+        }
+
+        status = 0;
+        goto exit;
     } else if (sAttr.info.opt_stream_info.isBitPerfect) {
         PAL_DBG(LOG_TAG, "Config not needed for BitPerfect Playback");
         goto exit;
@@ -1287,6 +1360,21 @@ silence_det_setup_done:
         SessionAlsaUtils::registerMixerEvent(mxr, pcmDevIds.at(0),
                 rxAifBackEnds[0].second.data(), MODULE_HAPTICS_GEN, (void *)&event_cfg,
                 payload_size);
+    } else if (sAttr.type == PAL_STREAM_HPCM) {
+        PAL_ERR(LOG_TAG, "De-registering HPCM_EVENT");
+        payload_size = sizeof(struct agm_event_reg_cfg);
+        memset(&event_cfg, 0, sizeof(event_cfg));
+        event_cfg.event_id = EVENT_ID_HPCM_HOST_BUF_DONE;
+        event_cfg.event_config_payload_size = 0;
+        event_cfg.is_register = 0;
+
+        status = SessionAlsaUtils::registerMixerEvent(mxr, pcmDevIds.at(0),
+                        (sAttr.direction == PAL_AUDIO_INPUT) ?
+                        txAifBackEnds[0].second.data() : rxAifBackEnds[0].second.data(),
+                        SHMEM_ENDPOINT, (void *)&event_cfg, payload_size);
+
+        if (status != 0)
+                PAL_ERR(LOG_TAG, "%s: De-Register HPCM event failed rc: %d\n", __func__, status);
     }
 exit:
     PAL_DBG(LOG_TAG, "Exit status: %d", status);
@@ -1441,4 +1529,3 @@ int pcmSilenceDetectionConfig(uint8_t config, pal_device *dAttr,  void * pluginP
 exit:
     return status;
 }
-

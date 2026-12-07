@@ -395,6 +395,14 @@ int SessionAlsaUtils::open(Stream * streamHandle, std::shared_ptr<ResourceManage
             PAL_ERR(LOG_TAG, "get stream KV failed %d", status);
             goto exit;
         }
+        if (sAttr.type == PAL_STREAM_LOOPBACK &&
+                sAttr.info.opt_stream_info.loopback_type == PAL_STREAM_LOOPBACK_PLAYBACK_ONLY) {
+            if ((status = builder->populateStreamPPKV(streamHandle, streamKV,
+                            emptyKV)) != 0) {
+                PAL_ERR(LOG_TAG, "get streamPP KV failed %d", status);
+                goto exit;
+            }
+        }
     }
 
     switch (sAttr.type) {

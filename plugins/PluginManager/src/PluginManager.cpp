@@ -67,19 +67,33 @@ PluginManager::~PluginManager() {
 }
 
 void PluginManager::deinitStreamPlugins(){
-    for (const auto& item : registeredStreams) {
-        dlclose(item.handle);
+    for (auto& item : registeredStreams) {
+        if (item.handle && item.refCount)
+            dlclose(item.handle);
+        item.handle = nullptr;
+        item.plugin = nullptr;
+        item.refCount = 0;
     }
 }
 
 void PluginManager::deinitSessionPlugins() {
-    for (const auto& item : registeredSessions)
-        dlclose(item.handle);
+    for (auto& item : registeredSessions) {
+        if (item.handle && item.refCount)
+            dlclose(item.handle);
+        item.handle = nullptr;
+        item.plugin = nullptr;
+        item.refCount = 0;
+    }
 }
 
 void PluginManager::deinitDevicePlugins() {
-    for (const auto& item : registeredDevices)
-        dlclose(item.handle);
+    for (auto& item : registeredDevices) {
+        if (item.handle && item.refCount)
+            dlclose(item.handle);
+        item.handle = nullptr;
+        item.plugin = nullptr;
+        item.refCount = 0;
+    }
 }
 
 int32_t PluginManager::getRegisteredPluginList(pal_plugin_manager_t type, std::vector<pm_item_t> **pluginList){
@@ -216,9 +230,11 @@ int32_t  PluginManager::closePlugin(pal_plugin_manager_t type, std::string keyNa
                     item.refCount--;
                 } else {
                     PAL_ERR(LOG_TAG, "refCount is %d no need dlclose", item.refCount);
+                    item.handle = nullptr;
+                    item.plugin = nullptr;
                     break;
                 }
-                if (!item.refCount){
+                if (!item.refCount && item.handle){
                     dlclose(item.handle);
                     item.handle = nullptr;
                     item.plugin = nullptr;

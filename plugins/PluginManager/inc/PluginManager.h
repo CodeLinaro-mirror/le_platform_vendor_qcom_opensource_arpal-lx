@@ -13,12 +13,12 @@
 #include "PluginManagerIntf.h"
 
 typedef struct {
-    void* handle;
+    void* handle = nullptr;
     std::string libName;
     std::vector<std::string> keyNames;
     std::string entryFunction;
-    void* plugin;
-    uint32_t refCount;
+    void* plugin = nullptr;
+    uint32_t refCount = 0;
 } pm_item_t;
 
 class PluginManager
