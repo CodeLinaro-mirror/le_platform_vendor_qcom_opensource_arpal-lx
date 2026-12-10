@@ -812,6 +812,13 @@ int32_t Stream::getBufSize(size_t *in_buf_size, size_t *out_buf_size)
                 *in_buf_size = *in_buf_size / 1000;
                 *in_buf_size = *in_buf_size * AUDIO_CAPTURE_PERIOD_DURATION_MSEC;
                 break;
+            case PAL_STREAM_PROXY:
+                *in_buf_size = sattr->in_media_config.sample_rate *
+                               AUDIO_CAPTURE_PERIOD_DURATION_MSEC;
+                *in_buf_size = *in_buf_size / 1000;
+                *in_buf_size *= (sattr->in_media_config.bit_width / 8) *
+                                sattr->in_media_config.ch_info.channels;
+                break;
             case PAL_STREAM_COMPRESSED:
                 *in_buf_size = COMPRESS_OFFLOAD_FRAGMENT_SIZE;
                 break;
